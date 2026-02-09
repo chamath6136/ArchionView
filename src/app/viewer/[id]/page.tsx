@@ -315,9 +315,17 @@ export default function ViewerPage() {
     useEffect(() => {
         if (isGeneratedModel) {
             const savedPlan = localStorage.getItem("generatedFloorPlan");
+            console.log("Loading generated floor plan:", savedPlan ? "Found data" : "No data found");
             if (savedPlan) {
                 try {
-                    setGeneratedFloorPlan(JSON.parse(savedPlan));
+                    const parsed = JSON.parse(savedPlan);
+                    console.log("Parsed floor plan:", {
+                        wallCount: parsed.walls?.length || 0,
+                        doorCount: parsed.doors?.length || 0,
+                        windowCount: parsed.windows?.length || 0,
+                        scale: parsed.scale
+                    });
+                    setGeneratedFloorPlan(parsed);
                 } catch (e) {
                     console.error("Failed to parse floor plan:", e);
                 }
@@ -487,8 +495,16 @@ export default function ViewerPage() {
                             <ambientLight intensity={0.5} />
                             <directionalLight position={[10, 10, 5]} intensity={1} castShadow />
                             {/* Render generated floor plan or default building */}
-                            {isGeneratedModel && generatedFloorPlan ? (
-                                <FloorPlan3DModel floorPlan={generatedFloorPlan} />
+                            {isGeneratedModel ? (
+                                generatedFloorPlan ? (
+                                    <FloorPlan3DModel floorPlan={generatedFloorPlan} />
+                                ) : (
+                                    /* Show placeholder while loading or if no data */
+                                    <mesh position={[0, 1, 0]}>
+                                        <boxGeometry args={[2, 2, 2]} />
+                                        <meshStandardMaterial color="#f59e0b" />
+                                    </mesh>
+                                )
                             ) : (
                                 <BuildingModel />
                             )}

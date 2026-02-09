@@ -52,7 +52,8 @@ export interface MaterialType {
 export interface FloorPlan {
     id: string;
     name: string;
-    uploadedImage?: string;
+    uploadedImage?: string; // Base64 image used in editor background
+    previewImage?: string;  // Base64 image for 2D mini-map in viewer
     walls: Wall[];
     doors: Door[];
     windows: Window[];

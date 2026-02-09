@@ -13,9 +13,11 @@ import {
     Grid3X3,
     Sparkles,
     Info,
+    FileCode,
 } from "lucide-react";
 import FloorPlanEditor from "@/components/FloorPlanEditor";
-import { FloorPlan } from "@/types/floorPlanTypes";
+import { FloorPlan, Wall } from "@/types/floorPlanTypes";
+import { parseSVGFloorPlan } from "@/lib/floorPlanProcessor";
 
 type Step = "upload" | "edit" | "generate";
 
@@ -30,13 +32,33 @@ export default function FloorPlanPage() {
     const [floorPlanData, setFloorPlanData] = useState<FloorPlan | null>(null);
     const [isGenerating, setIsGenerating] = useState(false);
 
+    // SVG walls (if uploaded SVG)
+    const [svgWalls, setSvgWalls] = useState<Wall[]>([]);
+    const [isSvgFile, setIsSvgFile] = useState(false);
+
     // Handle file upload
     const handleFileSelect = useCallback((file: File) => {
-        if (file && file.type.startsWith("image/")) {
+        // Check if SVG file
+        if (file.type === "image/svg+xml" || file.name.endsWith(".svg")) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const svgContent = e.target?.result as string;
+                // Parse SVG for walls
+                const walls = parseSVGFloorPlan(svgContent);
+                setSvgWalls(walls);
+                setIsSvgFile(true);
+                // Also set as image for display
+                setUploadedImage(`data:image/svg+xml;base64,${btoa(svgContent)}`);
+                setFileName(file.name);
+            };
+            reader.readAsText(file);
+        } else if (file.type.startsWith("image/")) {
             const reader = new FileReader();
             reader.onload = (e) => {
                 setUploadedImage(e.target?.result as string);
                 setFileName(file.name);
+                setIsSvgFile(false);
+                setSvgWalls([]);
             };
             reader.readAsDataURL(file);
         }
@@ -71,17 +93,22 @@ export default function FloorPlanPage() {
 
     // Handle 3D generation
     const handleGenerate3D = useCallback((data: FloorPlan) => {
-        setFloorPlanData(data);
+        // Add preview image for mini-map
+        const dataWithPreview = {
+            ...data,
+            previewImage: uploadedImage || undefined,
+        };
+        setFloorPlanData(dataWithPreview);
         setIsGenerating(true);
 
         // Save to localStorage for the viewer page to access
-        localStorage.setItem("generatedFloorPlan", JSON.stringify(data));
+        localStorage.setItem("generatedFloorPlan", JSON.stringify(dataWithPreview));
 
         // Simulate generation delay and navigate to viewer
         setTimeout(() => {
             router.push("/viewer/generated");
         }, 2000);
-    }, [router]);
+    }, [router, uploadedImage]);
 
     // Step indicator
     const steps = [

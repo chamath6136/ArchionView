@@ -80,8 +80,35 @@ function BuildingModel() {
 }
 
 // 2D Floor Plan Mini-Map Component
-function FloorPlanMiniMap() {
+interface FloorPlanMiniMapProps {
+    floorPlan?: FloorPlan | null;
+}
+
+function FloorPlanMiniMap({ floorPlan }: FloorPlanMiniMapProps) {
     const [isExpanded, setIsExpanded] = useState(false);
+
+    // Calculate bounds for walls
+    const getWallBounds = () => {
+        if (!floorPlan?.walls?.length) return { minX: 0, minY: 0, maxX: 140, maxY: 100, scale: 1 };
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        floorPlan.walls.forEach(wall => {
+            minX = Math.min(minX, wall.start.x, wall.end.x);
+            minY = Math.min(minY, wall.start.y, wall.end.y);
+            maxX = Math.max(maxX, wall.start.x, wall.end.x);
+            maxY = Math.max(maxY, wall.start.y, wall.end.y);
+        });
+
+        const padding = 20;
+        const width = maxX - minX + padding * 2;
+        const height = maxY - minY + padding * 2;
+        const scale = Math.min(140 / width, 100 / height);
+
+        return { minX: minX - padding, minY: minY - padding, maxX, maxY, scale };
+    };
+
+    const bounds = getWallBounds();
+    const hasCustomPlan = floorPlan?.previewImage || (floorPlan?.walls?.length ?? 0) > 0;
 
     return (
         <div style={{
@@ -105,7 +132,9 @@ function FloorPlanMiniMap() {
                     justifyContent: "space-between",
                     padding: "0.5rem 0.75rem",
                     borderBottom: "1px solid var(--border)",
-                    background: "linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1))"
+                    background: hasCustomPlan
+                        ? "linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.1))"
+                        : "linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1))"
                 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -113,7 +142,9 @@ function FloorPlanMiniMap() {
                             <line x1="9" y1="3" x2="9" y2="21" />
                             <line x1="3" y1="9" x2="21" y2="9" />
                         </svg>
-                        <span style={{ fontSize: "0.7rem", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px" }}>Floor Plan</span>
+                        <span style={{ fontSize: "0.7rem", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                            {hasCustomPlan ? "Your Floor Plan" : "Floor Plan"}
+                        </span>
                     </div>
                     <button
                         onClick={() => setIsExpanded(!isExpanded)}
@@ -147,87 +178,91 @@ function FloorPlanMiniMap() {
                     </button>
                 </div>
 
-                {/* Floor Plan SVG */}
+                {/* Floor Plan Display */}
                 <div style={{
                     padding: "0.75rem",
                     background: "#f8fafc",
                     width: isExpanded ? "280px" : "160px",
                     height: isExpanded ? "200px" : "120px",
-                    transition: "all 0.3s ease"
+                    transition: "all 0.3s ease",
+                    position: "relative"
                 }}>
-                    <svg
-                        viewBox="0 0 140 100"
-                        width="100%"
-                        height="100%"
-                        style={{ display: "block" }}
-                    >
-                        {/* Grid Background */}
-                        <defs>
-                            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e2e8f0" strokeWidth="0.5" />
-                            </pattern>
-                        </defs>
-                        <rect width="140" height="100" fill="url(#grid)" />
-
-                        {/* Main Building - Outer Walls */}
-                        <rect
-                            x="20"
-                            y="25"
-                            width="60"
-                            height="50"
-                            fill="#e2e8f0"
-                            stroke="#64748b"
-                            strokeWidth="2"
-                            rx="1"
+                    {floorPlan?.previewImage ? (
+                        /* Show uploaded image */
+                        <img
+                            src={floorPlan.previewImage}
+                            alt="Floor Plan"
+                            style={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "contain",
+                                borderRadius: "0.25rem"
+                            }}
                         />
+                    ) : floorPlan?.walls?.length ? (
+                        /* Show walls as SVG */
+                        <svg
+                            viewBox={`${bounds.minX} ${bounds.minY} 140 100`}
+                            width="100%"
+                            height="100%"
+                            style={{ display: "block" }}
+                        >
+                            {/* Grid Background */}
+                            <defs>
+                                <pattern id="miniMapGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+                                    <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e2e8f0" strokeWidth="0.5" />
+                                </pattern>
+                            </defs>
+                            <rect x={bounds.minX} y={bounds.minY} width="140" height="100" fill="url(#miniMapGrid)" />
 
-                        {/* Main Building - Room Dividers */}
-                        <line x1="50" y1="25" x2="50" y2="55" stroke="#94a3b8" strokeWidth="1.5" />
-                        <line x1="20" y1="55" x2="80" y2="55" stroke="#94a3b8" strokeWidth="1.5" />
+                            {/* Render walls */}
+                            {floorPlan.walls.map(wall => (
+                                <line
+                                    key={wall.id}
+                                    x1={wall.start.x * bounds.scale}
+                                    y1={wall.start.y * bounds.scale}
+                                    x2={wall.end.x * bounds.scale}
+                                    y2={wall.end.y * bounds.scale}
+                                    stroke={wall.material?.color || "#64748b"}
+                                    strokeWidth="3"
+                                    strokeLinecap="round"
+                                />
+                            ))}
 
-                        {/* Front Door */}
-                        <rect x="45" y="73" width="10" height="4" fill="#92400e" />
-
-                        {/* Windows - Front */}
-                        <rect x="28" y="73" width="8" height="2" fill="#93c5fd" stroke="#60a5fa" strokeWidth="0.5" />
-                        <rect x="64" y="73" width="8" height="2" fill="#93c5fd" stroke="#60a5fa" strokeWidth="0.5" />
-
-                        {/* Side Extension */}
-                        <rect
-                            x="80"
-                            y="35"
-                            width="35"
-                            height="30"
-                            fill="#d4d4d8"
-                            stroke="#64748b"
-                            strokeWidth="2"
-                            rx="1"
-                        />
-
-                        {/* Connection between main and extension */}
-                        <rect x="78" y="42" width="4" height="16" fill="#e2e8f0" />
-
-                        {/* Room Labels */}
-                        <text x="35" y="45" fontSize="6" fill="#64748b" textAnchor="middle">Living</text>
-                        <text x="65" y="45" fontSize="6" fill="#64748b" textAnchor="middle">Kitchen</text>
-                        <text x="50" y="67" fontSize="6" fill="#64748b" textAnchor="middle">Entry</text>
-                        <text x="97" y="52" fontSize="6" fill="#64748b" textAnchor="middle">Extension</text>
-
-                        {/* North Arrow */}
-                        <g transform="translate(125, 15)">
-                            <circle cx="0" cy="0" r="8" fill="white" stroke="#64748b" strokeWidth="1" />
-                            <polygon points="0,-6 2,2 0,0 -2,2" fill="#2563eb" />
-                            <text y="3" fontSize="5" fill="#64748b" textAnchor="middle">N</text>
-                        </g>
-
-                        {/* Scale Indicator */}
-                        <g transform="translate(10, 90)">
-                            <line x1="0" y1="0" x2="20" y2="0" stroke="#64748b" strokeWidth="1" />
-                            <line x1="0" y1="-2" x2="0" y2="2" stroke="#64748b" strokeWidth="1" />
-                            <line x1="20" y1="-2" x2="20" y2="2" stroke="#64748b" strokeWidth="1" />
-                            <text x="10" y="8" fontSize="5" fill="#64748b" textAnchor="middle">5m</text>
-                        </g>
-                    </svg>
+                            {/* Render doors */}
+                            {floorPlan.doors?.map(door => (
+                                <rect
+                                    key={door.id}
+                                    x={door.position.x * bounds.scale - 3}
+                                    y={door.position.y * bounds.scale - 3}
+                                    width="6"
+                                    height="6"
+                                    fill="#92400e"
+                                />
+                            ))}
+                        </svg>
+                    ) : (
+                        /* Default floor plan */
+                        <svg
+                            viewBox="0 0 140 100"
+                            width="100%"
+                            height="100%"
+                            style={{ display: "block" }}
+                        >
+                            <defs>
+                                <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                                    <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e2e8f0" strokeWidth="0.5" />
+                                </pattern>
+                            </defs>
+                            <rect width="140" height="100" fill="url(#grid)" />
+                            <rect x="20" y="25" width="60" height="50" fill="#e2e8f0" stroke="#64748b" strokeWidth="2" rx="1" />
+                            <line x1="50" y1="25" x2="50" y2="55" stroke="#94a3b8" strokeWidth="1.5" />
+                            <line x1="20" y1="55" x2="80" y2="55" stroke="#94a3b8" strokeWidth="1.5" />
+                            <rect x="45" y="73" width="10" height="4" fill="#92400e" />
+                            <rect x="80" y="35" width="35" height="30" fill="#d4d4d8" stroke="#64748b" strokeWidth="2" rx="1" />
+                            <text x="50" y="45" fontSize="8" fill="#94a3b8" textAnchor="middle">Default</text>
+                        </svg>
+                    )}
                 </div>
 
                 {/* Floor Selector */}
@@ -528,7 +563,7 @@ export default function ViewerPage() {
                     </Suspense>
 
                     {/* 2D Floor Plan Mini-Map */}
-                    <FloorPlanMiniMap />
+                    <FloorPlanMiniMap floorPlan={generatedFloorPlan} />
 
                     {/* View Mode Indicator */}
                     <div style={{

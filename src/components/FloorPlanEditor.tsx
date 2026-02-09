@@ -19,6 +19,7 @@ import {
     DEFAULT_WINDOW_HEIGHT,
     DEFAULT_WINDOW_SILL_HEIGHT,
 } from "@/types/floorPlanTypes";
+import { detectWallsFromImage } from "@/lib/floorPlanProcessor";
 import {
     MousePointer2,
     Square,
@@ -33,6 +34,8 @@ import {
     Palette,
     Layers,
     Move,
+    Wand2,
+    Loader2,
 } from "lucide-react";
 
 interface FloorPlanEditorProps {
@@ -83,6 +86,9 @@ export default function FloorPlanEditor({
 
     // Background image
     const [bgImage, setBgImage] = useState<HTMLImageElement | null>(null);
+
+    // Auto-detect state
+    const [isDetecting, setIsDetecting] = useState(false);
 
     // Load background image
     useEffect(() => {
@@ -543,6 +549,29 @@ export default function FloorPlanEditor({
                 <div style={{ flex: 1 }} />
 
                 {/* Actions */}
+                {backgroundImage && (
+                    <button
+                        className="btn btn-ghost"
+                        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}
+                        onClick={async () => {
+                            setIsDetecting(true);
+                            try {
+                                const detected = await detectWallsFromImage(backgroundImage);
+                                if (detected.length > 0) {
+                                    setWalls(prev => [...prev, ...detected]);
+                                    saveToHistory();
+                                }
+                            } catch (e) {
+                                console.error("Wall detection failed:", e);
+                            }
+                            setIsDetecting(false);
+                        }}
+                        disabled={isDetecting}
+                    >
+                        {isDetecting ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />}
+                        {isDetecting ? "Detecting..." : "Auto-Detect Walls"}
+                    </button>
+                )}
                 <button
                     className="btn btn-secondary"
                     style={{ width: "100%" }}

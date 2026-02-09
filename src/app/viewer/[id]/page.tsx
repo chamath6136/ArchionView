@@ -2,8 +2,11 @@
 
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Environment, Grid, PerspectiveCamera } from "@react-three/drei";
-import { Suspense, useState, useRef } from "react";
+import { Suspense, useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
+import FloorPlan3DModel from "@/components/FloorPlan3DGenerator";
+import { FloorPlan } from "@/types/floorPlanTypes";
 import {
     ArrowLeft,
     Building2,
@@ -290,6 +293,7 @@ interface AnnotationPin {
 }
 
 export default function ViewerPage() {
+    const params = useParams();
     const [activeTool, setActiveTool] = useState("orbit");
     const [annotations, setAnnotations] = useState<AnnotationPin[]>([
         { id: 1, text: "Check window alignment on east facade", author: "John Doe", time: "2 hours ago", synced: true },
@@ -302,6 +306,24 @@ export default function ViewerPage() {
     const [showAnnotationForm, setShowAnnotationForm] = useState(false);
     const [newAnnotation, setNewAnnotation] = useState("");
     const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    // Generated floor plan state
+    const [generatedFloorPlan, setGeneratedFloorPlan] = useState<FloorPlan | null>(null);
+    const isGeneratedModel = params.id === "generated";
+
+    // Load generated floor plan from localStorage
+    useEffect(() => {
+        if (isGeneratedModel) {
+            const savedPlan = localStorage.getItem("generatedFloorPlan");
+            if (savedPlan) {
+                try {
+                    setGeneratedFloorPlan(JSON.parse(savedPlan));
+                } catch (e) {
+                    console.error("Failed to parse floor plan:", e);
+                }
+            }
+        }
+    }, [isGeneratedModel]);
 
     const tools = [
         { id: "orbit", icon: <RotateCcw size={20} />, label: "Orbit" },
@@ -464,7 +486,12 @@ export default function ViewerPage() {
                             <PerspectiveCamera makeDefault position={[8, 6, 8]} />
                             <ambientLight intensity={0.5} />
                             <directionalLight position={[10, 10, 5]} intensity={1} castShadow />
-                            <BuildingModel />
+                            {/* Render generated floor plan or default building */}
+                            {isGeneratedModel && generatedFloorPlan ? (
+                                <FloorPlan3DModel floorPlan={generatedFloorPlan} />
+                            ) : (
+                                <BuildingModel />
+                            )}
                             <OrbitControls
                                 enablePan={activeTool === "pan" || activeTool === "orbit"}
                                 enableZoom={true}

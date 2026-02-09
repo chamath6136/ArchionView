@@ -8,11 +8,13 @@ import {
     Eye,
     FolderOpen,
     Lock,
+    Map,
     MessageSquare,
     MoreVertical,
     Plus,
     Search,
     Shield,
+    Sparkles,
     User
 } from "lucide-react";
 
@@ -234,6 +236,61 @@ export default function DashboardPage() {
                             </div>
                         </div>
                     ))}
+                </div>
+
+                {/* Floor Plan Studio Card */}
+                <div style={{ marginBottom: "2rem" }}>
+                    <Link
+                        href="/floor-plan"
+                        style={{ textDecoration: "none", color: "inherit" }}
+                    >
+                        <div className="card" style={{
+                            background: "linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(124, 58, 237, 0.1))",
+                            border: "1px solid rgba(124, 58, 237, 0.2)",
+                            padding: "1.5rem 2rem",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            cursor: "pointer",
+                            transition: "all 0.2s",
+                        }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+                                <div style={{
+                                    width: "56px",
+                                    height: "56px",
+                                    background: "linear-gradient(135deg, #2563eb, #7c3aed)",
+                                    borderRadius: "0.75rem",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                }}>
+                                    <Map size={28} color="white" />
+                                </div>
+                                <div>
+                                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
+                                        <h3 style={{ fontSize: "1.125rem", fontWeight: "600" }}>Floor Plan Studio</h3>
+                                        <span style={{
+                                            background: "linear-gradient(135deg, #2563eb, #7c3aed)",
+                                            color: "white",
+                                            padding: "0.125rem 0.5rem",
+                                            borderRadius: "9999px",
+                                            fontSize: "0.625rem",
+                                            fontWeight: "600",
+                                            textTransform: "uppercase",
+                                        }}>New</span>
+                                    </div>
+                                    <p style={{ color: "var(--muted-foreground)", fontSize: "0.875rem" }}>
+                                        Upload a 2D floor plan, edit it, and generate a 3D model instantly
+                                    </p>
+                                </div>
+                            </div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                <Sparkles size={20} color="#7c3aed" />
+                                <span style={{ fontWeight: "500", color: "#7c3aed" }}>Get Started</span>
+                                <ChevronRight size={20} color="#7c3aed" />
+                            </div>
+                        </div>
+                    </Link>
                 </div>
 
                 {/* Project Grid */}

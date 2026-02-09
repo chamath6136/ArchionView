@@ -382,7 +382,7 @@ export default function FloorPlanEditor({
     ];
 
     return (
-        <div style={{ display: "flex", height: "100%", background: "var(--background)" }}>
+        <div style={{ display: "flex", height: "100%", flex: 1, minHeight: 0, background: "var(--background)" }}>
             {/* Left Toolbar */}
             <div style={{
                 width: "60px",

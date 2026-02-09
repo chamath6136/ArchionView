@@ -130,7 +130,7 @@ export default function FloorPlanPage() {
                         <div key={step.id} style={{ display: "flex", alignItems: "center" }}>
                             <button
                                 onClick={() => {
-                                    if (step.id === "upload" || (step.id === "edit" && uploadedImage)) {
+                                    if (step.id === "upload" || step.id === "edit") {
                                         setCurrentStep(step.id);
                                     }
                                 }}
@@ -334,7 +334,7 @@ export default function FloorPlanPage() {
 
                 {/* Edit Step */}
                 {currentStep === "edit" && (
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
                         <FloorPlanEditor
                             backgroundImage={uploadedImage || undefined}
                             onSave={handleSave}

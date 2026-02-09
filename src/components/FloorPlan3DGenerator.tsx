@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { FloorPlan, Wall, Door, Window as FloorWindow } from "@/types/floorPlanTypes";
-import * as THREE from "three";
 
 interface FloorPlan3DModelProps {
     floorPlan: FloorPlan;

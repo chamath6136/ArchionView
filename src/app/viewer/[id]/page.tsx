@@ -76,6 +76,194 @@ function BuildingModel() {
     );
 }
 
+// 2D Floor Plan Mini-Map Component
+function FloorPlanMiniMap() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <div style={{
+            position: "absolute",
+            top: "1rem",
+            right: "1rem",
+            zIndex: 10,
+            transition: "all 0.3s ease"
+        }}>
+            <div style={{
+                background: "var(--card)",
+                borderRadius: "0.75rem",
+                boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
+                overflow: "hidden",
+                border: "1px solid var(--border)"
+            }}>
+                {/* Header */}
+                <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "0.5rem 0.75rem",
+                    borderBottom: "1px solid var(--border)",
+                    background: "linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1))"
+                }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="9" y1="3" x2="9" y2="21" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                        </svg>
+                        <span style={{ fontSize: "0.7rem", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px" }}>Floor Plan</span>
+                    </div>
+                    <button
+                        onClick={() => setIsExpanded(!isExpanded)}
+                        style={{
+                            background: "none",
+                            border: "none",
+                            cursor: "pointer",
+                            padding: "0.25rem",
+                            borderRadius: "0.25rem",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                        }}
+                        title={isExpanded ? "Minimize" : "Expand"}
+                    >
+                        {isExpanded ? (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="4 14 10 14 10 20" />
+                                <polyline points="20 10 14 10 14 4" />
+                                <line x1="14" y1="10" x2="21" y2="3" />
+                                <line x1="3" y1="21" x2="10" y2="14" />
+                            </svg>
+                        ) : (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="15 3 21 3 21 9" />
+                                <polyline points="9 21 3 21 3 15" />
+                                <line x1="21" y1="3" x2="14" y2="10" />
+                                <line x1="3" y1="21" x2="10" y2="14" />
+                            </svg>
+                        )}
+                    </button>
+                </div>
+
+                {/* Floor Plan SVG */}
+                <div style={{
+                    padding: "0.75rem",
+                    background: "#f8fafc",
+                    width: isExpanded ? "280px" : "160px",
+                    height: isExpanded ? "200px" : "120px",
+                    transition: "all 0.3s ease"
+                }}>
+                    <svg
+                        viewBox="0 0 140 100"
+                        width="100%"
+                        height="100%"
+                        style={{ display: "block" }}
+                    >
+                        {/* Grid Background */}
+                        <defs>
+                            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e2e8f0" strokeWidth="0.5" />
+                            </pattern>
+                        </defs>
+                        <rect width="140" height="100" fill="url(#grid)" />
+
+                        {/* Main Building - Outer Walls */}
+                        <rect
+                            x="20"
+                            y="25"
+                            width="60"
+                            height="50"
+                            fill="#e2e8f0"
+                            stroke="#64748b"
+                            strokeWidth="2"
+                            rx="1"
+                        />
+
+                        {/* Main Building - Room Dividers */}
+                        <line x1="50" y1="25" x2="50" y2="55" stroke="#94a3b8" strokeWidth="1.5" />
+                        <line x1="20" y1="55" x2="80" y2="55" stroke="#94a3b8" strokeWidth="1.5" />
+
+                        {/* Front Door */}
+                        <rect x="45" y="73" width="10" height="4" fill="#92400e" />
+
+                        {/* Windows - Front */}
+                        <rect x="28" y="73" width="8" height="2" fill="#93c5fd" stroke="#60a5fa" strokeWidth="0.5" />
+                        <rect x="64" y="73" width="8" height="2" fill="#93c5fd" stroke="#60a5fa" strokeWidth="0.5" />
+
+                        {/* Side Extension */}
+                        <rect
+                            x="80"
+                            y="35"
+                            width="35"
+                            height="30"
+                            fill="#d4d4d8"
+                            stroke="#64748b"
+                            strokeWidth="2"
+                            rx="1"
+                        />
+
+                        {/* Connection between main and extension */}
+                        <rect x="78" y="42" width="4" height="16" fill="#e2e8f0" />
+
+                        {/* Room Labels */}
+                        <text x="35" y="45" fontSize="6" fill="#64748b" textAnchor="middle">Living</text>
+                        <text x="65" y="45" fontSize="6" fill="#64748b" textAnchor="middle">Kitchen</text>
+                        <text x="50" y="67" fontSize="6" fill="#64748b" textAnchor="middle">Entry</text>
+                        <text x="97" y="52" fontSize="6" fill="#64748b" textAnchor="middle">Extension</text>
+
+                        {/* North Arrow */}
+                        <g transform="translate(125, 15)">
+                            <circle cx="0" cy="0" r="8" fill="white" stroke="#64748b" strokeWidth="1" />
+                            <polygon points="0,-6 2,2 0,0 -2,2" fill="#2563eb" />
+                            <text y="3" fontSize="5" fill="#64748b" textAnchor="middle">N</text>
+                        </g>
+
+                        {/* Scale Indicator */}
+                        <g transform="translate(10, 90)">
+                            <line x1="0" y1="0" x2="20" y2="0" stroke="#64748b" strokeWidth="1" />
+                            <line x1="0" y1="-2" x2="0" y2="2" stroke="#64748b" strokeWidth="1" />
+                            <line x1="20" y1="-2" x2="20" y2="2" stroke="#64748b" strokeWidth="1" />
+                            <text x="10" y="8" fontSize="5" fill="#64748b" textAnchor="middle">5m</text>
+                        </g>
+                    </svg>
+                </div>
+
+                {/* Floor Selector */}
+                <div style={{
+                    display: "flex",
+                    borderTop: "1px solid var(--border)",
+                    background: "var(--card)"
+                }}>
+                    <button style={{
+                        flex: 1,
+                        padding: "0.4rem",
+                        fontSize: "0.65rem",
+                        fontWeight: "600",
+                        background: "linear-gradient(135deg, #2563eb, #7c3aed)",
+                        color: "white",
+                        border: "none",
+                        cursor: "pointer"
+                    }}>
+                        Ground
+                    </button>
+                    <button style={{
+                        flex: 1,
+                        padding: "0.4rem",
+                        fontSize: "0.65rem",
+                        fontWeight: "500",
+                        background: "transparent",
+                        color: "var(--muted-foreground)",
+                        border: "none",
+                        borderLeft: "1px solid var(--border)",
+                        cursor: "pointer"
+                    }}>
+                        Floor 1
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 // Loading spinner for 3D canvas
 function Loader() {
     return (
@@ -296,6 +484,9 @@ export default function ViewerPage() {
                         </Canvas>
                     </Suspense>
 
+                    {/* 2D Floor Plan Mini-Map */}
+                    <FloorPlanMiniMap />
+
                     {/* View Mode Indicator */}
                     <div style={{
                         position: "absolute",
@@ -318,7 +509,7 @@ export default function ViewerPage() {
                     {!isOnline && (
                         <div style={{
                             position: "absolute",
-                            top: "1rem",
+                            top: "12rem",
                             right: "1rem",
                             background: "#fef3c7",
                             color: "#92400e",
